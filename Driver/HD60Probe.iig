@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: GPL-2.0-only
+//
+//  HD60Probe.iig - DriverKit driver for the Elgato HD60 Pro (YUAN MZ0380, 12ab:0380).
+//  (The name is historical: it started as a first-contact probe.)
+//
+
+#ifndef HD60Probe_h
+#define HD60Probe_h
+
+#include <Availability.h>
+#include <DriverKit/IOService.iig>
+#include <DriverKit/IOUserClient.iig>
+#include <DriverKit/IOBufferMemoryDescriptor.iig>
+#include <DriverKit/IOInterruptDispatchSource.iig>
+#include <DriverKit/IOTimerDispatchSource.iig>
+
+class HD60Probe: public IOService
+{
+public:
+    virtual bool init() override;
+    virtual kern_return_t Start(IOService * provider) override;
+    virtual kern_return_t Stop(IOService * provider) override;
+    virtual void free() override;
+
+    virtual kern_return_t NewUserClient(uint32_t type, IOUserClient ** userClient) override;
+
+    // Used by HD60ProbeUserClient in the same dext; not exported over IPC.
+    IOBufferMemoryDescriptor * GetPool() LOCALONLY;
+    kern_return_t StreamControl(uint32_t op, uint64_t timeoutMs, uint64_t * out, void * owner) LOCALONLY;
+    kern_return_t StreamControlLocked(uint32_t op, uint64_t timeoutMs, uint64_t * out, void * owner) LOCALONLY;
+    kern_return_t SetNotify(IOUserClient * client, OSAction * action) LOCALONLY;
+    kern_return_t ReadEdid(uint8_t * buf) LOCALONLY;
+
+    virtual void InterruptOccurred(OSAction * action, uint64_t count, uint64_t time) TYPE(IOInterruptDispatchSource::InterruptOccurred);
+    virtual void TimerOccurred(OSAction * action, uint64_t time) TYPE(IOTimerDispatchSource::TimerOccurred);
+};
+
+#endif /* HD60Probe_h */

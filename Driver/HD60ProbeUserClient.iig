@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: GPL-2.0-only
+//
+//  HD60ProbeUserClient.iig
+//  Lets the player start/stop streaming, receive events and map the frame pool.
+//
+
+#ifndef HD60ProbeUserClient_h
+#define HD60ProbeUserClient_h
+
+#include <Availability.h>
+#include <DriverKit/IOUserClient.iig>
+
+class HD60ProbeUserClient: public IOUserClient
+{
+public:
+    virtual bool init() override;
+    virtual kern_return_t Start(IOService * provider) override;
+    virtual kern_return_t Stop(IOService * provider) override;
+    virtual void free() override;
+    virtual kern_return_t ExternalMethod(uint64_t selector, IOUserClientMethodArguments * arguments,
+                                         const IOUserClientMethodDispatch * dispatch,
+                                         OSObject * target, void * reference) override;
+    virtual kern_return_t CopyClientMemoryForType(uint64_t type, uint64_t * options,
+                                                  IOMemoryDescriptor ** memory) override;
+};
+
+#endif

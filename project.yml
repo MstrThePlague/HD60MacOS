@@ -1,0 +1,60 @@
+name: HD60Probe
+options:
+  bundleIdPrefix: io.github.mstrtheplague
+  createIntermediateGroups: true
+settings:
+  base:
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "Apple Development"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  HD60ProbeDriver:
+    type: driver-extension
+    platform: macOS
+    sources:
+      - path: Driver
+        excludes: ["Info.plist", "*.entitlements"]
+    settings:
+      base:
+        SDKROOT: driverkit
+        DRIVERKIT_DEPLOYMENT_TARGET: "25.0"
+        ARCHS: arm64e
+        ONLY_ACTIVE_ARCH: NO
+        CURRENT_PROJECT_VERSION: "22"
+        PRODUCT_NAME: io.github.mstrtheplague.HD60Probe.Driver
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.mstrtheplague.HD60Probe.Driver
+        INFOPLIST_FILE: Driver/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Driver/Driver.entitlements
+        OTHER_LDFLAGS: "-framework DriverKit -framework PCIDriverKit"
+        CLANG_CXX_LANGUAGE_STANDARD: gnu++17
+        ENABLE_HARDENED_RUNTIME: NO
+  HD60Probe:
+    type: application
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: App
+        excludes: ["*.entitlements"]
+    dependencies:
+      - target: HD60ProbeDriver
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Library/SystemExtensions
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleName: HD60Probe
+        CFBundleIconFile: HD60Probe
+        CFBundleShortVersionString: "0.1"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "26.0"
+        LSUIElement: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.mstrtheplague.HD60Probe
+        CODE_SIGN_ENTITLEMENTS: App/App.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
+        SWIFT_VERSION: "6.0"
